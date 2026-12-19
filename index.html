@@ -142,8 +142,11 @@ const products=[
 {name:"Smart Watch",price:1499,emoji:"⌚"},
 {name:"Men's T-Shirt",price:499,emoji:"👕"},
 {name:"Women's Dress",price:899,emoji:"👗"},
-{name:"Shoes",price:1199,emoji:"👟"}
-];
+{name:"Shoes",price:1199,{name:"Samsung Mobile",price:12999,emoji:"📱"},
+{name:"Ladies Purse",price:599,emoji:"👜"},
+{name:"Men's Shirt",price:699,emoji:"👔"},
+{name:"Women's Saree",price:999,emoji:"🥻"},
+{name:"Headphones",price:799,emoji:"🎧"},
 
 let cart=[];
 
@@ -191,10 +194,8 @@ showCart();
 function order(){
 if(!cart.length){
 alert("पहले Cart में प्रोडक्ट जोड़ें!");
-return;
-}
-
-const phone 9520249746
+const phone = "919520249746";
+const phone 
 const items=cart.map(p=>p.name+" ₹"+p.price).join("\n");
 const total=cart.reduce((s,p)=>s+p.price,0);
 
