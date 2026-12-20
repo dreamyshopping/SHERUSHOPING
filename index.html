@@ -17,7 +17,12 @@
   .section { text-align: center; margin: 26px 0 16px; font-size: 24px; }
   .products { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; padding: 0 16px 10px; }
   .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.08); width: 300px; max-width: 92vw; overflow: hidden; text-align: center; padding-bottom: 16px; }
-  .card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+  .gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery img { width: 100%; height: 320px; object-fit: cover; display: block; flex: 0 0 100%; scroll-snap-align: start; }
+  .dots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+  .dots span { width: 7px; height: 7px; border-radius: 50%; background: #ddd; }
+  .dots span.on { background: #ff6b35; }
   .card h3 { margin: 14px 10px 6px; font-size: 19px; }
   .card .desc { color: #666; font-size: 14px; margin: 0 12px 8px; }
   .card .price { font-size: 22px; font-weight: bold; color: #e65100; margin-bottom: 12px; }
@@ -60,7 +65,8 @@
 
 <script>
 const products = [
-  { name: "T800 Ultra Smartwatch", price: 499, img: "t800-ultra-smartwatch.jpg", desc: "1.99\" Infinite Display • Wireless Charging" }
+  { name: "T800 Ultra Smartwatch", price: 499, img: "t800-ultra-smartwatch.jpg", desc: "1.99\" Infinite Display • Wireless Charging" },
+  { name: "iPhone 12 Pro (128 GB)", price: 25000, imgs: ["iphone-12-pro-1.jpg", "iphone-12-pro-2.jpg", "iphone-12-pro-3.jpg", "iphone-12-pro-4.jpg", "iphone-12-pro-5.jpg"], desc: "128 GB • Battery aur Display change hai" }
 ];
 
 const cart = [];
@@ -68,14 +74,28 @@ const cart = [];
 function renderProducts() {
   const list = document.getElementById("productList");
   list.innerHTML = products.map(function (p, i) {
-    return '<div class="card">' +
-      '<img src="' + p.img + '" alt="' + p.name + '">' +
+    var imgs = p.imgs || [p.img];
+    var gallery = '<div class="gallery" onscroll="updateDots(this)">' +
+      imgs.map(function (src) { return '<img src="' + src + '" alt="' + p.name + '">'; }).join("") +
+      '</div>';
+    var dots = imgs.length > 1
+      ? '<div class="dots">' + imgs.map(function (_, d) {
+          return '<span' + (d === 0 ? ' class="on"' : '') + '></span>';
+        }).join("") + '</div>'
+      : '';
+    return '<div class="card">' + gallery + dots +
       '<h3>' + p.name + '</h3>' +
       '<p class="desc">' + p.desc + '</p>' +
       '<div class="price">₹' + p.price + '</div>' +
       '<button class="add-btn" onclick="addToCart(' + i + ')">Add to Cart 🛒</button>' +
       '</div>';
   }).join("");
+}
+
+function updateDots(gallery) {
+  var idx = Math.round(gallery.scrollLeft / gallery.clientWidth);
+  var dots = gallery.parentElement.querySelectorAll(".dots span");
+  dots.forEach(function (d, i) { d.classList.toggle("on", i === idx); });
 }
 
 function addToCart(i) {
