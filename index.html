@@ -87,7 +87,8 @@
     <textarea id="custAddress" rows="3" placeholder="घर नंबर, गली, शहर, राज्य" required></textarea>
     <label>PIN Code</label>
     <input id="custPin" type="tel" inputmode="numeric" maxlength="6" placeholder="6 अंकों का PIN" required>
-    <button type="submit" class="cod-btn" id="codBtn">🚚 Order करें — Cash on Delivery</button>
+    <button type="submit" class="cod-btn" id="codBtn">🚚 Order करें — Cash on Delivery (Gmail)</button>
+    <button type="button" class="wa" id="waBtn" style="width:100%;margin-top:10px">📲 WhatsApp पर ऑर्डर भेजें</button>
     <p class="cod-note">पैसे सामान मिलने पर देने हैं। ऑर्डर के बाद हम कॉल करके पक्का करेंगे।</p>
     <div id="orderMsg"></div>
   </form>
@@ -171,17 +172,51 @@ document.getElementById("orderForm").addEventListener("submit", function (e) {
       Naam: name, Mobile: phone, Pata: address, PIN: pin,
       Order: items, Total: "Rs." + total, Payment: "Cash on Delivery"
     })
-  }).then(function (r) { return r.json(); }).then(function () {
+  }).then(function (r) {
+    if (!r.ok) throw new Error("Email request failed");
+    return r.json();
+  }).then(function (result) {
+    if (!result || result.success !== "true") throw new Error("Email service did not confirm the order");
     msg.style.color = "#2e7d32";
-    msg.textContent = "✅ धन्यवाद " + name + "! आपका ऑर्डर मिल गया है। हम जल्द कॉल करके पक्का करेंगे। पैसे सामान मिलने पर देने हैं।";
+    msg.textContent = "✅ धन्यवाद " + name + "! आपका ऑर्डर Gmail पर भेज दिया गया है। हम जल्द कॉल करके पक्का करेंगे। पैसे सामान मिलने पर देने हैं।";
     cart.length = 0; renderCart();
     document.getElementById("orderForm").reset();
   }).catch(function () {
     msg.style.color = "#c62828";
-    msg.textContent = "ऑर्डर नहीं गया, कृपया दोबारा कोशिश करो।";
+    msg.textContent = "Gmail पर ऑर्डर नहीं भेजा जा सका। कृपया WhatsApp वाला बटन दबाएँ।";
   }).finally(function () {
-    btn.disabled = false; btn.textContent = "🚚 Order करें — Cash on Delivery";
+    btn.disabled = false; btn.textContent = "🚚 Order करें — Cash on Delivery (Gmail)";
   });
+});
+
+document.getElementById("waBtn").addEventListener("click", function () {
+  var form = document.getElementById("orderForm");
+  var msg = document.getElementById("orderMsg");
+  if (cart.length === 0) {
+    msg.style.color = "#c62828";
+    msg.textContent = "पहले कोई प्रोडक्ट Cart में डालो।";
+    return;
+  }
+  if (!form.reportValidity()) return;
+  var name = document.getElementById("custName").value.trim();
+  var phone = document.getElementById("custPhone").value.trim();
+  var address = document.getElementById("custAddress").value.trim();
+  var pin = document.getElementById("custPin").value.trim();
+  if (!/^[6-9][0-9]{9}$/.test(phone)) {
+    msg.style.color = "#c62828"; msg.textContent = "सही 10 अंकों का मोबाइल नंबर डालो।"; return;
+  }
+  if (!/^[0-9]{6}$/.test(pin)) {
+    msg.style.color = "#c62828"; msg.textContent = "सही 6 अंकों का PIN Code डालो।"; return;
+  }
+  var total = cart.reduce(function (sum, p) { return sum + p.price; }, 0);
+  var items = cart.map(function (p) { return "• " + p.name + " - ₹" + p.price.toLocaleString("en-IN"); }).join("\\n");
+  var message = "🦁 *Sheru Shopping - New COD Order*\\n\\nनाम: " + name +
+    "\\nमोबाइल: " + phone + "\\nपता: " + address + "\\nPIN: " + pin +
+    "\\n\\nप्रोडक्ट:\\n" + items + "\\n\\nकुल: ₹" + total.toLocaleString("en-IN") +
+    "\\nपेमेंट: Cash on Delivery";
+  window.open("https://wa.me/919520249746?text=" + encodeURIComponent(message), "_blank");
+  msg.style.color = "#2e7d32";
+  msg.textContent = "WhatsApp खुल रहा है। कृपया वहाँ Send दबाकर ऑर्डर भेजें।";
 });
 
 renderProducts();
