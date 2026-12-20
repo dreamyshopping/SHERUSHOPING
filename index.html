@@ -38,6 +38,12 @@
   .cart-box li { padding: 6px 0; border-bottom: 1px solid #eee; }
   .total { font-size: 19px; font-weight: bold; margin: 12px 0 16px; }
   .wa { background: #25d366; color: #fff; border: none; padding: 13px 26px; border-radius: 24px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .order-form { text-align: left; margin-top: 6px; }
+  .order-form label { display: block; font-size: 14px; font-weight: bold; color: #243b55; margin: 12px 0 5px; }
+  .order-form input, .order-form textarea { width: 100%; padding: 12px; border: 1.5px solid #d5dbe5; border-radius: 10px; font-size: 16px; }
+  .cod-btn { width: 100%; margin-top: 18px; background: linear-gradient(90deg, #ff8c42, #ff6b35); color: #fff; border: none; padding: 15px; border-radius: 26px; font-size: 17px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 16px rgba(255,107,53,.4); }
+  .cod-note { color: #666; font-size: 13px; margin-top: 10px; }
+  #orderMsg { margin-top: 14px; font-weight: bold; }
   footer { text-align: center; color: #888; padding: 18px; font-size: 14px; }
 </style>
 </head>
@@ -54,7 +60,7 @@
 <div class="hero">
   <div class="badge">🦁 Sheru Bhai ki apni dukaan</div>
   <h2>Welcome to<br><span class="gold">Sheru Shopping</span></h2>
-  <p>शानदार प्रोडक्ट, बेहतरीन कीमत!<br>Asli photo, sahi daam — seedha WhatsApp par order karo.</p>
+  <p>शानदार प्रोडक्ट, बेहतरीन कीमत!<br>Asli photo, sahi daam — ghar baithe order karo, paise saaman milne par do.</p>
   <a class="shop-btn" href="#products">🛍️ Shop Now</a>
   <img class="banner-img" src="banner.jpg" alt="Mobile, ladies purse, joote, kapde aur bachcho ke kapde">
 </div>
@@ -62,7 +68,7 @@
 <div class="features">
   <div class="feature">📸 Asli Product Photo</div>
   <div class="feature">💰 Sahi Daam</div>
-  <div class="feature">💬 WhatsApp Par Order</div>
+  <div class="feature">🚚 Cash on Delivery</div>
 </div>
 
 <h2 class="section" id="products">हमारे प्रोडक्ट 🛍️</h2>
@@ -72,7 +78,19 @@
 <div class="cart-box">
   <div id="cartItems">अभी Cart खाली है।</div>
   <div class="total">Total: ₹<span id="cartTotal">0</span></div>
-  <button class="wa" onclick="order()">WhatsApp पर Order करें</button>
+  <form class="order-form" id="orderForm">
+    <label>आपका नाम</label>
+    <input id="custName" type="text" placeholder="पूरा नाम लिखें" required>
+    <label>मोबाइल नंबर</label>
+    <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर" required>
+    <label>पूरा पता</label>
+    <textarea id="custAddress" rows="3" placeholder="घर नंबर, गली, शहर, राज्य" required></textarea>
+    <label>PIN Code</label>
+    <input id="custPin" type="tel" inputmode="numeric" maxlength="6" placeholder="6 अंकों का PIN" required>
+    <button type="submit" class="cod-btn" id="codBtn">🚚 Order करें — Cash on Delivery</button>
+    <p class="cod-note">पैसे सामान मिलने पर देने हैं। ऑर्डर के बाद हम कॉल करके पक्का करेंगे।</p>
+    <div id="orderMsg"></div>
+  </form>
 </div>
 
 <footer>Sheru Shopping © 2026</footer>
@@ -131,18 +149,40 @@ function renderCart() {
   document.getElementById("cartTotal").textContent = total;
 }
 
-function order() {
-  const phone = "919520249746";
-  let msg = "नमस्ते Sheru Shopping! मुझे ये ऑर्डर करना है:\n";
-  if (cart.length === 0) {
-    msg += "(Cart खाली है)";
-  } else {
-    cart.forEach(function (p) { msg += "- " + p.name + " ₹" + p.price + "\n"; });
-    const total = cart.reduce(function (sum, p) { return sum + p.price; }, 0);
-    msg += "Total: ₹" + total;
-  }
-  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
-}
+document.getElementById("orderForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var msg = document.getElementById("orderMsg");
+  if (cart.length === 0) { msg.style.color = "#c62828"; msg.textContent = "पहले कोई प्रोडक्ट Cart में डालो।"; return; }
+  var name = document.getElementById("custName").value.trim();
+  var phone = document.getElementById("custPhone").value.trim();
+  var address = document.getElementById("custAddress").value.trim();
+  var pin = document.getElementById("custPin").value.trim();
+  if (!/^[6-9][0-9]{9}$/.test(phone)) { msg.style.color = "#c62828"; msg.textContent = "सही 10 अंकों का मोबाइल नंबर डालो।"; return; }
+  if (!/^[0-9]{6}$/.test(pin)) { msg.style.color = "#c62828"; msg.textContent = "सही 6 अंकों का PIN Code डालो।"; return; }
+  var total = cart.reduce(function (sum, p) { return sum + p.price; }, 0);
+  var items = cart.map(function (p) { return p.name + " - Rs." + p.price; }).join(", ");
+  var btn = document.getElementById("codBtn");
+  btn.disabled = true; btn.textContent = "ऑर्डर भेजा जा रहा है...";
+  fetch("https://formsubmit.co/ajax/Kashifkh7678@gmail.com", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      _subject: "Naya Order - Sheru Shopping (COD) Rs." + total,
+      Naam: name, Mobile: phone, Pata: address, PIN: pin,
+      Order: items, Total: "Rs." + total, Payment: "Cash on Delivery"
+    })
+  }).then(function (r) { return r.json(); }).then(function () {
+    msg.style.color = "#2e7d32";
+    msg.textContent = "✅ धन्यवाद " + name + "! आपका ऑर्डर मिल गया है। हम जल्द कॉल करके पक्का करेंगे। पैसे सामान मिलने पर देने हैं।";
+    cart.length = 0; renderCart();
+    document.getElementById("orderForm").reset();
+  }).catch(function () {
+    msg.style.color = "#c62828";
+    msg.textContent = "ऑर्डर नहीं गया, कृपया दोबारा कोशिश करो।";
+  }).finally(function () {
+    btn.disabled = false; btn.textContent = "🚚 Order करें — Cash on Delivery";
+  });
+});
 
 renderProducts();
 renderCart();
