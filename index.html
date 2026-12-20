@@ -176,14 +176,16 @@ document.getElementById("orderForm").addEventListener("submit", function (e) {
     if (!r.ok) throw new Error("Email request failed");
     return r.json();
   }).then(function (result) {
-    if (!result || result.success !== "true") throw new Error("Email service did not confirm the order");
+    if (!result || String(result.success) !== "true") {
+      throw new Error(result && result.message ? result.message : "FormSubmit ने ऑर्डर स्वीकार नहीं किया।");
+    }
     msg.style.color = "#2e7d32";
-    msg.textContent = "✅ धन्यवाद " + name + "! आपका ऑर्डर Gmail पर भेज दिया गया है। हम जल्द कॉल करके पक्का करेंगे। पैसे सामान मिलने पर देने हैं।";
+    msg.textContent = "✅ धन्यवाद " + name + "! आपका ऑर्डर ईमेल सेवा को भेज दिया गया है। हम जल्द कॉल करके पक्का करेंगे। पैसे सामान मिलने पर देने हैं।";
     cart.length = 0; renderCart();
     document.getElementById("orderForm").reset();
-  }).catch(function () {
+  }).catch(function (error) {
     msg.style.color = "#c62828";
-    msg.textContent = "Gmail पर ऑर्डर नहीं भेजा जा सका। कृपया WhatsApp वाला बटन दबाएँ।";
+    msg.textContent = "Gmail ऑर्डर में समस्या: " + (error && error.message ? error.message : "इंटरनेट या ईमेल सेवा की जाँच करें।") + " कृपया Gmail का Spam/Promotions भी देखें।";
   }).finally(function () {
     btn.disabled = false; btn.textContent = "🚚 Order करें — Cash on Delivery (Gmail)";
   });
