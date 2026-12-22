@@ -15,6 +15,12 @@
   header h1 { font-size: 22px; letter-spacing: .3px; }
   header h1 .lion { background: linear-gradient(135deg, #ffb347, #ff6b35); border-radius: 10px; padding: 3px 7px; margin-right: 4px; }
   nav a { color: #fff; text-decoration: none; margin-left: 16px; font-weight: bold; }
+  .install-strip { background:#fff7ed; border-bottom:1px solid #fed7aa; padding:12px 16px; text-align:center; }
+  .install-strip p { color:#713f12; font-size:14px; margin-bottom:9px; }
+  .install-actions { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; }
+  .install-actions button { border:0; border-radius:22px; padding:11px 17px; font-size:14px; font-weight:bold; cursor:pointer; }
+  #installBtn { background:#ff6b35; color:#fff; }
+  #shareShopBtn { background:#243b55; color:#fff; }
   .hero { text-align: center; padding: 54px 18px 44px; color: #fff; background: linear-gradient(135deg, #141e30 0%, #243b55 60%, #3d2b1f 130%); }
   .hero .badge { display: inline-block; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.4); color: #ffd9a0; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 16px; }
   .hero h2 { font-size: 38px; line-height: 1.15; margin-bottom: 10px; }
@@ -60,6 +66,14 @@
     <a href="#cart">Cart 🛒</a>
   </nav>
 </header>
+
+<div class="install-strip">
+  <p>🦁 Sheru Shopping को अपने फोन में ऐप की तरह इस्तेमाल करें।</p>
+  <div class="install-actions">
+    <button type="button" id="installBtn">📲 ऐप इंस्टॉल करें</button>
+    <button type="button" id="shareShopBtn">🔗 दुकान शेयर करें</button>
+  </div>
+</div>
 
 <div class="hero">
   <div class="badge">🦁 Sheru Bhai ki apni dukaan</div>
@@ -227,6 +241,46 @@ document.getElementById("waBtn").addEventListener("click", function () {
 
 renderProducts();
 renderCart();
+</script>
+<script>
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt", function (event) {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+installBtn.addEventListener("click", async function () {
+  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isAlreadyInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (isAlreadyInstalled) {
+    alert("Sheru Shopping पहले से आपके फोन में ऐप की तरह खुल रहा है।");
+    return;
+  }
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+  } else if (isAppleMobile) {
+    alert("iPhone में ऐप इंस्टॉल करने के लिए Safari के Share बटन को दबाएँ, फिर Add to Home Screen चुनें और Add दबाएँ।");
+  } else {
+    alert("अपने ब्राउज़र के मेन्यू (⋮) में जाकर Install app या Add to Home Screen चुनें।");
+  }
+});
+document.getElementById("shareShopBtn").addEventListener("click", async function () {
+  const shopUrl = window.location.href;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "Sheru Shopping", text: "Sheru Shopping पर खरीदारी करें!", url: shopUrl });
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(shopUrl);
+      alert("दुकान का लिंक कॉपी हो गया है। अब WhatsApp पर शेयर करें।");
+    } else {
+      prompt("इस लिंक को कॉपी करके शेयर करें:", shopUrl);
+    }
+  } catch (error) {
+    if (error && error.name !== "AbortError") alert("लिंक शेयर नहीं हो पाया। कृपया वेबसाइट का लिंक कॉपी करें।");
+  }
+});
 </script>
 <script>
 if ("serviceWorker" in navigator) {
