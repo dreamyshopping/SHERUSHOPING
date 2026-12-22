@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#141e30">
+<meta name="description" content="Sheru Shopping - शानदार प्रोडक्ट, बेहतरीन कीमत और Cash on Delivery.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Sheru Shopping - Online Store</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
@@ -223,6 +227,15 @@ document.getElementById("waBtn").addEventListener("click", function () {
 
 renderProducts();
 renderCart();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (error) {
+      console.log("Service worker registration failed:", error);
+    });
+  });
+}
 </script>
 </body>
 </html>
