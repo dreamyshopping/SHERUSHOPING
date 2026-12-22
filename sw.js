@@ -1,4 +1,4 @@
-const CACHE_NAME = "sheru-shopping-v1";
+const CACHE_NAME = "sheru-shopping-v2";
 const APP_FILES = [
   "./",
   "./index.html",
